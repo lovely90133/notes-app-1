@@ -1,4 +1,4 @@
-import { isToday, isAfter, isBefore } from "date-fns";
+import { isToday, isAfter, isBefore, startOfDay, endOfDay } from "date-fns";
 import Note from "./Note";
 import { useConfirm } from "material-ui-confirm";
 import Chip from "@mui/material/Chip";
@@ -22,6 +22,8 @@ const Results = ({ notes, setNotes, handleOpen, filterType, setFilterType }) => 
     }
 
     const reminderDate = new Date(note.reminder);
+    const startOfToday = startOfDay(now);
+    const endOfToday = endOfDay(now);
 
     switch (filterType) {
       case "all":
@@ -29,9 +31,9 @@ const Results = ({ notes, setNotes, handleOpen, filterType, setFilterType }) => 
       case "today":
         return isToday(reminderDate);
       case "overdue":
-        return isBefore(reminderDate, now) && !isToday(reminderDate);
+        return isBefore(reminderDate, startOfToday);
       case "future":
-        return isAfter(reminderDate, now);
+        return isAfter(reminderDate, endOfToday);
       case "none":
         return false;
       default:
