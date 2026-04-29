@@ -10,6 +10,7 @@ import ShowReminder from "./components/ShowReminder";
 function App() {
   const [notes, setNotes] = useState([]);
   const [reminders, setReminders] = useState([]);
+  const [filterType, setFilterType] = useState("all");
   const [openModal, setOpenModal] = useState({
     id: null,
     open: false,
@@ -68,7 +69,13 @@ function App() {
         <Welcome handleOpen={handleOpen} />
       ) : (
         <ConfirmProvider>
-          <Results notes={notes} setNotes={setNotes} handleOpen={handleOpen} />
+          <Results 
+            notes={notes} 
+            setNotes={setNotes} 
+            handleOpen={handleOpen}
+            filterType={filterType}
+            setFilterType={setFilterType}
+          />
         </ConfirmProvider>
       )}
       <FormModal

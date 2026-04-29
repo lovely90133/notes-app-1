@@ -1,8 +1,43 @@
+import { isToday, isAfter, isBefore } from "date-fns";
 import Note from "./Note";
 import { useConfirm } from "material-ui-confirm";
+import Chip from "@mui/material/Chip";
+import Stack from "@mui/material/Stack";
 
-const Results = ({ notes, setNotes, handleOpen }) => {
+const FILTER_OPTIONS = [
+  { value: "all", label: "全部" },
+  { value: "today", label: "今天到期" },
+  { value: "overdue", label: "已过期" },
+  { value: "future", label: "未来提醒" },
+  { value: "none", label: "没有提醒" },
+];
+
+const Results = ({ notes, setNotes, handleOpen, filterType, setFilterType }) => {
   const confirm = useConfirm();
+  const now = new Date();
+
+  const filterNotes = (note) => {
+    if (!note.reminder) {
+      return filterType === "all" || filterType === "none";
+    }
+
+    const reminderDate = new Date(note.reminder);
+
+    switch (filterType) {
+      case "all":
+        return true;
+      case "today":
+        return isToday(reminderDate);
+      case "overdue":
+        return isBefore(reminderDate, now) && !isToday(reminderDate);
+      case "future":
+        return isAfter(reminderDate, now);
+      case "none":
+        return false;
+      default:
+        return true;
+    }
+  };
 
   const deleteNote = (id) => {
     confirm({ description: "This note will be permanently deleted." })
@@ -45,11 +80,13 @@ const Results = ({ notes, setNotes, handleOpen }) => {
     handleOpen,
   };
 
-  const activeNotes = notes
+  const filteredNotes = notes.filter(filterNotes);
+
+  const activeNotes = filteredNotes
     .filter((n) => !n.archived)
     .map((n) => <Note key={n.id} id={n.id} {...noteProps} />);
 
-  const archivedNotes = notes
+  const archivedNotes = filteredNotes
     .filter((n) => n.archived)
     .map((n) => <Note key={n.id} id={n.id} {...noteProps} />);
 
@@ -59,10 +96,41 @@ const Results = ({ notes, setNotes, handleOpen }) => {
     margin: "20px 30px 10px 10px",
   };
 
+  const filterContainerStyle = {
+    margin: "15px 10px 5px 10px",
+    padding: "10px",
+    borderBottom: "1px solid #e0e0e0",
+  };
+
+  const handleFilterChange = (value) => {
+    setFilterType(value);
+  };
+
   return (
     <>
+      <div style={filterContainerStyle}>
+        <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: "8px" }}>
+          {FILTER_OPTIONS.map((option) => (
+            <Chip
+              key={option.value}
+              label={option.label}
+              onClick={() => handleFilterChange(option.value)}
+              color={filterType === option.value ? "primary" : "default"}
+              variant={filterType === option.value ? "filled" : "outlined"}
+              sx={{ marginBottom: "8px" }}
+            />
+          ))}
+        </Stack>
+      </div>
       <div style={styles}>{activeNotes}</div>
-      <div style={styles}>{archivedNotes}</div>
+      {archivedNotes.length > 0 && (
+        <>
+          <div style={{ margin: "10px 15px", fontWeight: "bold", color: "#666" }}>
+            已归档
+          </div>
+          <div style={styles}>{archivedNotes}</div>
+        </>
+      )}
     </>
   );
 };
